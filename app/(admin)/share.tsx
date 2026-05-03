@@ -24,6 +24,8 @@ import * as KnowledgeService from '@/services/knowledge.service';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Contribution, ContributionCategory, KnowledgeDocument } from '@/types';
 
+import LumiGradientLogo from '@/assets/icons/Lumi-gradient-icon.svg'
+
 const CATEGORY_FILTER: (ContributionCategory | 'All')[] = [
   'All', 'Enrollment', 'Scholarship', 'Registrar', 'Internship',
   'Library', 'Payment', 'Facilities', 'Other',
@@ -153,10 +155,9 @@ export default function AdminShareScreen() {
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xxxl }}>
         {/* ============ HERO ============ */}
-        <LinearGradient colors={['#1A2E40', '#00264D']} style={styles.heroBanner}>
-          <View style={styles.glowSphere} />
+        <View style={styles.heroBanner}>
           <View style={styles.heroLogoRow}>
-            <View style={styles.heroLogo} />
+            <LumiGradientLogo style={styles.heroLogo} />
             <ThemedText type="sectionHeader" style={styles.heroTitle}>
               Knowledge{'\n'}
               <ThemedText type="sectionHeader" style={styles.heroTitle}>Management</ThemedText>
@@ -166,15 +167,15 @@ export default function AdminShareScreen() {
           {/* Stat pills */}
           <View style={styles.pillRow}>
             <View style={[styles.statPill, { backgroundColor: Colors.brand.yellow }]}>
-              <ThemedText style={styles.statPillValue}>{pendingCount}</ThemedText>
               <ThemedText style={styles.statPillLabel}>Pending{'\n'}Approval</ThemedText>
+              <ThemedText style={styles.statPillValue}>{pendingCount}</ThemedText>
             </View>
             <View style={[styles.statPill, { backgroundColor: Colors.brand.green }]}>
-              <ThemedText style={[styles.statPillValue, { color: Colors.brand.creamWhite }]}>
-                {verifiedTodayCount}
-              </ThemedText>
               <ThemedText style={[styles.statPillLabel, { color: Colors.brand.creamWhite }]}>
                 Verified{'\n'}Today
+              </ThemedText>
+              <ThemedText style={[styles.statPillValue, { color: Colors.brand.creamWhite }]}>
+                {verifiedTodayCount}
               </ThemedText>
             </View>
           </View>
@@ -196,7 +197,7 @@ export default function AdminShareScreen() {
               <ActivityIndicator color={Colors.brand.stallionBlack} />
             ) : (
               <>
-                <Upload color={Colors.brand.stallionBlack} size={18} />
+                <Upload color={Colors.brand.stallionBlack} size={24} style={ {zIndex: 10}} />
                 <ThemedText style={styles.uploadBtnText}>Upload Document to Knowledge Base</ThemedText>
               </>
             )}
@@ -205,7 +206,7 @@ export default function AdminShareScreen() {
           <ThemedText type="caption" style={styles.uploadHint}>
             {docs.length} document{docs.length === 1 ? '' : 's'} in knowledge base · PDF, DOC, DOCX
           </ThemedText>
-        </LinearGradient>
+        </View>
 
         {/* ============ SUGGESTION LIST ============ */}
         <View style={styles.section}>
@@ -485,74 +486,74 @@ const styles = StyleSheet.create({
   // Hero
   heroBanner: {
     paddingHorizontal: Spacing.lg, paddingTop: Spacing.xl,
-    paddingBottom: Spacing.xl, overflow: 'hidden',
+    paddingBottom: Spacing.xs, overflow: 'hidden',
   },
   glowSphere: {
     position: 'absolute', top: -30, right: -30,
     width: 160, height: 160, borderRadius: 80,
     backgroundColor: Colors.brand.coral, opacity: 0.2,
   },
-  heroLogoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.xl },
-  heroLogo: { width: 52, height: 52, borderRadius: 26, backgroundColor: Colors.brand.coral },
-  heroTitle: { color: Colors.brand.creamWhite, fontSize: 24, lineHeight: 30 },
+  heroLogoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.md, marginBottom: Spacing.xl },
+  heroLogo: { width: 52, height: 52 },
+  heroTitle: { color: Colors.brand.creamWhite, fontSize: 32, lineHeight: 34, fontFamily: Fonts.display },
 
   pillRow: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.base },
   statPill: {
-    flex: 1, paddingVertical: Spacing.md, paddingHorizontal: Spacing.base,
-    borderRadius: Radius.pill, alignItems: 'center',
+    flex: 1, flexDirection: 'row', paddingVertical: Spacing.md, paddingHorizontal: Spacing.base,
+    borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'space-between', gap: Spacing.base
   },
   statPillValue: {
     color: Colors.brand.stallionBlack, fontFamily: Fonts.heading,
-    fontSize: 28,
+    fontSize: 32
   },
   statPillLabel: {
     color: Colors.brand.stallionBlack, fontFamily: Fonts.heading,
-    fontSize: 12, textAlign: 'center', marginTop: 2,
+    fontSize: 16, justifyContent: 'flex-start', lineHeight: 18
   },
 
   // Upload button (below pills, per spec)
   uploadBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: Spacing.sm, paddingVertical: Spacing.base, borderRadius: Radius.pill,
+    gap: Spacing.md, paddingVertical: Spacing.base, borderRadius: Radius.pill,
     overflow: 'hidden', marginTop: Spacing.sm,
   },
   uploadBtnText: {
-    color: Colors.brand.stallionBlack, fontFamily: Fonts.heading,
+    color: Colors.brand.stallionBlack, fontFamily: Fonts.bold,
     fontSize: 14,
   },
   uploadHint: { color: Colors.brand.textMuted, textAlign: 'center', marginTop: Spacing.sm },
 
   // Suggestion list section
-  section: { paddingHorizontal: Spacing.lg, marginTop: Spacing.xl },
+  section: { paddingHorizontal: Spacing.lg, marginTop: Spacing.base },
   sectionTitle: { color: Colors.brand.creamWhite, marginBottom: Spacing.md },
 
   searchRow: { flexDirection: 'row', gap: Spacing.sm },
   searchBar: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm,
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm,
     borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   searchInput: { flex: 1, color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 14 },
   filterBtn: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.xs,
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm,
     borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   filterBtnActive: { backgroundColor: Colors.brand.yellow, borderColor: Colors.brand.yellow },
-  filterBtnText: { color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 13 },
+  filterBtnText: { color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 14 },
   filterChips: { gap: Spacing.sm, paddingVertical: Spacing.sm },
   filterChip: {
     paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs + 2,
-    borderRadius: Radius.pill, backgroundColor: Colors.brand.stallionBlack,
+    borderRadius: Radius.pill, backgroundColor: '#00172E',
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   filterChipActive: { backgroundColor: Colors.brand.yellow, borderColor: Colors.brand.yellow },
   filterChipText: { color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 12 },
 
   suggestionCard: {
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     borderRadius: Radius.xl, padding: Spacing.base,
     borderWidth: 1.5, gap: Spacing.xs,
   },

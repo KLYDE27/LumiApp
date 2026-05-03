@@ -20,6 +20,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Colors, Spacing, Radius, Fonts } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 
+import MainLogo from '@/assets/icons/lumi-blue-yellow.svg';
+
 export default function LoginScreen() {
   const router = useRouter();
   const { signIn, signInWithGoogle } = useAuth();
@@ -65,7 +67,7 @@ export default function LoginScreen() {
       >
         {/* Logo placeholder — replace with <Image> */}
         <View style={styles.logoCircle}>
-          <View style={styles.logoDot} />
+          <MainLogo/>
         </View>
 
         {/* Heading */}

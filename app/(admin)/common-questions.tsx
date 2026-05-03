@@ -42,7 +42,7 @@ export default function CommonQuestionsScreen() {
 
       <View style={styles.summaryRow}>
         <View style={styles.summaryCard}>
-          <TrendingUp color={Colors.brand.yellow} size={20} />
+          <TrendingUp color={Colors.brand.yellow} size={24} />
           <View>
             <ThemedText type="defaultSemiBold" style={styles.summaryValue}>
               {totalAsks.toLocaleString()}
@@ -98,7 +98,7 @@ function formatRelative(iso: string): string {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
+  container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue},
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 56, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md,
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   summaryRow: { padding: Spacing.lg, paddingBottom: Spacing.sm },
   summaryCard: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.md,
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     padding: Spacing.base, borderRadius: Radius.xl,
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   listContent: { padding: Spacing.lg, paddingBottom: Spacing.xxxl },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.md,
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     borderRadius: Radius.xl, padding: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brand.yellow,
     justifyContent: 'center', alignItems: 'center',
   },
-  rankText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 12 },
+  rankText: { color: '#00172E', fontFamily: Fonts.heading, fontSize: 12 },
   question: { color: Colors.brand.creamWhite, fontSize: 14, marginBottom: Spacing.xs },
   rowMeta: { flexDirection: 'row', gap: Spacing.md, flexWrap: 'wrap' },
   category: {

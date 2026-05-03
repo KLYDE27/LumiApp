@@ -4,3 +4,9 @@ declare module '*.svg' {
   const content: React.FC<SvgProps>;
   export default content;
 }
+
+// Add this below your SVG declaration
+declare module "*.png" {
+  const value: any;
+  export default value;
+}

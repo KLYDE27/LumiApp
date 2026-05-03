@@ -16,7 +16,7 @@ import { usePoints } from '@/contexts/PointsContext';
 import { useNotifications } from '@/contexts/NotificationsContext';
 import type { AppNotification } from '@/types';
 
-import WhiteLogo from '@/assets/icons/Lumi-header-white.svg';
+import YellowLogo from '@/assets/icons/lumi-yellow.svg';
 import YellowPoints from '@/assets/icons/Point-bny-icon.svg';
 
 export function LumiHeader() {
@@ -39,7 +39,7 @@ export function LumiHeader() {
     <>
       <View style={styles.container}>
         <View style={styles.leftSection}>
-            <WhiteLogo width={48} height={48} color={Colors.brand.creamWhite}/>
+            <YellowLogo width={32} height={32} />
           <View>
             <ThemedText type="defaultSemiBold" style={styles.userName}>
               Hi, {firstName}!
@@ -59,7 +59,7 @@ export function LumiHeader() {
               activeOpacity={0.8}
             >
               
-              <YellowPoints width={16} height={16}/>
+              <YellowPoints width={18} height={18}/>
               <ThemedText style={styles.sparksText}>
                  {balance.toLocaleString()}
               </ThemedText>
@@ -143,8 +143,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brand.stallionBlack,
   },
   leftSection: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  welcomeText: { color: Colors.brand.coral },
-  userName: { color: Colors.brand.creamWhite, fontSize: 24 , fontFamily: Fonts.display},
+  welcomeText: { color: Colors.brand.creamWhite },
+  userName: { color: Colors.brand.yellow, fontSize: 16 , fontFamily: Fonts.display},
   rightSection: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   sparksPill: {
     backgroundColor: Colors.brand.yellow,
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs,
     borderRadius: Radius.pill,
   },
-  sparksText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.functional, fontSize: 16 },
+  sparksText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.bold, fontSize: 16 },
   notificationBtn: {
     backgroundColor: Colors.brand.yellow,
     padding: Spacing.sm, borderRadius: Radius.pill, position: 'relative',

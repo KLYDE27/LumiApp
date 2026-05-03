@@ -8,7 +8,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  StyleSheet, View, ScrollView, TextInput, TouchableOpacity,
+  StyleSheet, View, ScrollView, TextInput, TouchableOpacity, Image,
   KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,6 +20,8 @@ import { Colors, Spacing, Radius, Fonts } from '@/constants/theme';
 import * as ChatService from '@/services/chat.service';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ChatMessage, ChatSession } from '@/types';
+
+import SendChatButton from '@/assets/icons/Send-chat-button.png';
 
 export default function AdminChatSessionScreen() {
   const router = useRouter();
@@ -148,7 +150,7 @@ export default function AdminChatSessionScreen() {
       {/* Context banner — shows handoff reason */}
       {session && (
         <LinearGradient colors={['rgba(244,145,109,0.15)', 'rgba(244,211,109,0.08)']} style={styles.infoBanner}>
-          <Sparkles color={Colors.brand.coral} size={14} />
+          <Sparkles color={Colors.brand.oxfordBlue} size={16} />
           <ThemedText type="caption" style={styles.infoBannerText}>
             {session.handoffReason ?? 'Escalated by student'}
           </ThemedText>
@@ -186,7 +188,11 @@ export default function AdminChatSessionScreen() {
             onPress={handleSend}
             disabled={!inputText.trim() || isSending}
           >
-            <Send color={Colors.brand.oxfordBlue} size={18} />
+            <Image 
+              source={SendChatButton} 
+              style={{ width: 48, height: 48 }}
+              resizeMode="cover" 
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -244,7 +250,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm, justifyContent: 'center', alignItems: 'center',
   },
   headerCenter: { flex: 1 },
-  handoffLabel: { color: Colors.brand.coral, letterSpacing: 1.5, fontSize: 10 },
+  handoffLabel: { color: Colors.brand.yellow, letterSpacing: 1.5, fontSize: 12 },
   headerTitle: { color: Colors.brand.creamWhite },
   resolveBtn: {
     width: 40, height: 40, borderRadius: 20,
@@ -256,9 +262,9 @@ const styles = StyleSheet.create({
   infoBanner: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.sm,
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm,
-    borderBottomWidth: 1, borderBottomColor: Colors.brand.coral,
+    borderBottomWidth: 1, borderBottomColor: Colors.brand.stallionBlack, backgroundColor: Colors.brand.yellow
   },
-  infoBannerText: { color: Colors.brand.coral, flex: 1 },
+  infoBannerText: { color: Colors.brand.oxfordBlue, flex: 1, fontSize: 12, fontFamily: Fonts.bold },
 
   messages: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
   messagesContent: { padding: Spacing.lg, gap: Spacing.md },
@@ -271,8 +277,8 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 }, elevation: 3,
   },
-  aiLabel: { color: Colors.brand.stallionBlack, opacity: 0.5, fontFamily: Fonts.heading, fontSize: 10, letterSpacing: 1, marginBottom: Spacing.xs },
-  aiText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.body, fontSize: 15, lineHeight: 22 },
+  aiLabel: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 12, letterSpacing: 1, marginBottom: Spacing.xs },
+  aiText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.body, fontSize: 16, lineHeight: 20 },
 
   // Student bubble — yellow on dark bg, stallionBlack text
   studentBubble: {
@@ -281,17 +287,17 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl, borderBottomLeftRadius: 2,
     padding: Spacing.base, maxWidth: '88%',
   },
-  studentLabel: { color: Colors.brand.stallionBlack, opacity: 0.6, fontFamily: Fonts.heading, fontSize: 10, letterSpacing: 1, marginBottom: Spacing.xs },
-  bubbleText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.body, fontSize: 15, lineHeight: 22 },
+  studentLabel: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 12, letterSpacing: 1, marginBottom: Spacing.xs },
+  bubbleText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.body, fontSize: 16, lineHeight: 20 },
 
   // Admin's own messages — coral bubble, stallionBlack text, right-aligned
   adminBubbleWrapper: { alignSelf: 'flex-end', maxWidth: '88%' },
   adminBubble: {
-    backgroundColor: Colors.brand.coral,
+    backgroundColor: '#00172E',
     borderRadius: Radius.xl, borderBottomRightRadius: 2,
     padding: Spacing.base,
   },
-  adminText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.body, fontSize: 15, lineHeight: 22 },
+  adminText: { color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 16, lineHeight: 20 },
 
   systemNote: {
     alignSelf: 'center', backgroundColor: 'rgba(255,255,255,0.08)',
@@ -300,16 +306,19 @@ const styles = StyleSheet.create({
   systemText: { color: Colors.brand.creamWhite, opacity: 0.6, fontSize: 11, fontFamily: Fonts.functional },
 
   inputSection: {
-    backgroundColor: Colors.brand.oxfordBlue,
+    backgroundColor: Colors.brand.stallionBlack,
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md,
     paddingBottom: Platform.OS === 'ios' ? 34 : Spacing.lg,
     borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)',
   },
   inputRow: {
     flexDirection: 'row', backgroundColor: Colors.brand.stallionBlack,
-    borderRadius: Radius.pill, alignItems: 'center',
+    borderWidth: 2,
+    borderColor: Colors.brand.yellow,
+    borderRadius: Radius.pill, alignItems: 'center', color: Colors.brand.yellow,
     paddingLeft: Spacing.base, paddingRight: Spacing.xs,
     paddingVertical: Spacing.xs,
+    gap: Spacing.md,
   },
   textInput: {
     flex: 1, color: Colors.brand.creamWhite,
@@ -317,9 +326,10 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm, maxHeight: 100,
   },
   sendBtn: {
-    backgroundColor: Colors.brand.yellow,
-    width: 40, height: 40, borderRadius: 20,
+    width: 42, height: 42, borderRadius: 20,
+    padding: 8, marginRight: Spacing.sm,
     justifyContent: 'center', alignItems: 'center',
   },
   sendBtnDisabled: { opacity: 0.4 },
+
 });

@@ -11,17 +11,24 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  StyleSheet, View, ScrollView, TouchableOpacity, Modal, Alert, ActivityIndicator,
+  StyleSheet, View, ScrollView, TouchableOpacity, Modal, Alert, ActivityIndicator, Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, X, ChevronRight, Sparkles } from 'lucide-react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Spacing, Radius, Fonts } from '@/constants/theme';
+import { Colors, Spacing, Radius, Fonts, FontSize } from '@/constants/theme';
 import * as RewardService from '@/services/reward.service';
+import { RewardIcon } from '@/lib/reward-icons';
 import { usePoints } from '@/contexts/PointsContext';
 import type { Reward } from '@/types';
+
+
+import BlobGradient from '@/assets/icons/Blob-radial-gradient.png';
+import ExchangePointsBnY from '@/assets/icons/Point-bny-icon.svg';
+import ExchangePointsYnB from '@/assets/icons/Point-ynb-icon.svg';
+import ExchangePointsBlnY from '@/assets/icons/Point-blny-icon.svg';
 
 export default function RewardDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -79,20 +86,32 @@ export default function RewardDetailScreen() {
           <ArrowLeft color={Colors.brand.stallionBlack} size={20} />
         </TouchableOpacity>
         <View style={styles.balancePill}>
-          <ThemedText style={styles.balancePillText}>✨ {balance.toLocaleString()}</ThemedText>
+          <ExchangePointsBnY width={18} height={18}/>
+          <ThemedText style={styles.balancePillText}>{balance.toLocaleString()}</ThemedText>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* ============ ICON CARD ============ */}
+        <View style={styles.glowSphere}>
+        <Image 
+              source={BlobGradient} 
+              style={styles.glowImage} 
+              resizeMode="cover" 
+            />
+        </View>
+
         <View style={styles.iconCardWrapper}>
           <LinearGradient
             colors={Colors.brand.exchangeGradient}
             style={styles.iconCard}
-            start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
+            locations={[0, 0.5]}
+            start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
           >
-            <View style={styles.glowSphere} />
-            <View style={styles.bigIconPlaceholder} />
+            <RewardIcon
+              category={reward.category}
+              style = {styles.bigIconCard}
+            />
             <ThemedText type="sectionHeader" style={styles.iconCardTitle}>
               {reward.title}
             </ThemedText>
@@ -143,11 +162,11 @@ export default function RewardDetailScreen() {
       {/* ============ FOOTER ============ */}
       <View style={styles.footer}>
         <View style={styles.footerPill}>
-          <View style={styles.footerCoin} />
+          <ExchangePointsYnB />
           <ThemedText style={styles.footerPillText}>
             {reward.cost} SPARKS TO REDEEM
           </ThemedText>
-          <View style={styles.footerCoin} />
+          <ExchangePointsYnB />
         </View>
 
         <TouchableOpacity
@@ -187,9 +206,14 @@ export default function RewardDetailScreen() {
               {/* Reward icon tile */}
               <LinearGradient
                 colors={Colors.brand.exchangeGradient}
+                locations={[0, 0.5]}
                 style={styles.confirmIconTile}
               >
-                <View style={styles.bigIconPlaceholder} />
+                <RewardIcon
+                  category={reward.category}
+                  width={90}
+                  height={90}
+                />
                 <ThemedText type="defaultSemiBold" style={styles.confirmIconTitle}>
                   {reward.title}
                 </ThemedText>
@@ -201,7 +225,7 @@ export default function RewardDetailScreen() {
               {/* Conversion row */}
               <View style={styles.conversionRow}>
                 <View style={styles.conversionSide}>
-                  <View style={styles.conversionCoin} />
+                  <ExchangePointsBlnY/>
                   <ThemedText type="defaultSemiBold" style={styles.conversionCost}>
                     {reward.cost}
                   </ThemedText>
@@ -254,11 +278,11 @@ export default function RewardDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
-  scroll: { paddingBottom: 160 },
+  scroll: { paddingBottom: 190 },
 
   // Top bar
   topBar: {
-    paddingTop: 56, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md,
+    paddingTop: 56, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.lg,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: Colors.brand.stallionBlack,
   },
@@ -268,34 +292,44 @@ const styles = StyleSheet.create({
   },
   balancePill: {
     backgroundColor: Colors.brand.yellow,
-    paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs + 2,
+    paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs,
     borderRadius: Radius.pill,
+    flexDirection: 'row', alignItems: 'center', gap: 4
   },
-  balancePillText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 13 },
+  balancePillText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.bold, fontSize: 16},
 
   // Icon card
-  iconCardWrapper: { padding: Spacing.lg },
+  iconCardWrapper: { padding: Spacing.xxl },
   iconCard: {
     borderRadius: Radius.xxl, padding: Spacing.xxl,
     alignItems: 'center', justifyContent: 'center',
     minHeight: 280, overflow: 'hidden',
-    borderWidth: 1, borderColor: 'rgba(244,211,109,0.25)',
+    borderWidth: 1.2, borderColor: Colors.brand.yellow,
   },
   glowSphere: {
-    position: 'absolute', top: -30, right: -30,
-    width: 200, height: 200, borderRadius: 100,
-    backgroundColor: Colors.brand.coral, opacity: 0.25,
+    position: 'absolute', top: -180, right: -180,
+    width: 500, height: 500, borderRadius: 80
   },
-  bigIconPlaceholder: {
-    width: 110, height: 110, borderRadius: Radius.lg,
-    backgroundColor: 'rgba(244,211,109,0.3)',
-    marginBottom: Spacing.base,
+  glowSphereContainer: {
+    position: 'absolute', 
+    top: -40, 
+    right: -40,
+    width: 200, // Make this larger for a better ambient effect
+    height: 200,
+    overflow: 'visible', // Ensure the glow doesn't get clipped harshly
+  },
+  glowImage: {
+    width: '100%',
+    height: '100%'
+  },
+  bigIconCard: {
+    width: 150, height: 150
     // Replace with <Image source={require('@/assets/icons/xxx.png')} />
   },
-  iconCardTitle: { color: Colors.brand.yellow, fontSize: 22 },
+  iconCardTitle: { color: Colors.brand.yellow, fontSize: Spacing.xl, marginTop: Spacing.lg },
 
   // Sections
-  section: { paddingHorizontal: Spacing.lg, marginTop: Spacing.base },
+  section: { paddingHorizontal: Spacing.xxl},
   featuresTitle: { color: Colors.brand.yellow, marginBottom: Spacing.sm },
   longDesc: { color: Colors.brand.creamWhite, marginBottom: Spacing.base },
   termsTitle: { color: Colors.brand.yellow, marginBottom: Spacing.sm, marginTop: Spacing.base },
@@ -321,10 +355,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: Spacing.md, paddingVertical: Spacing.sm,
   },
-  footerCoin: { width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.brand.coral },
+  footerCoin: { width: 32, height: 32, color: Colors.brand.coral },
   footerPillText: {
-    color: Colors.brand.creamWhite, fontFamily: Fonts.heading,
-    fontSize: 13, letterSpacing: 1,
+    color: Colors.brand.yellow, fontFamily: Fonts.heading,
+    fontSize: 16, letterSpacing: 1,
   },
   footerBtn: {
     paddingVertical: Spacing.base, borderRadius: Radius.pill,
@@ -349,6 +383,7 @@ const styles = StyleSheet.create({
   confirmIconTile: {
     borderRadius: Radius.xl, padding: Spacing.xl,
     alignItems: 'center', overflow: 'hidden',
+    borderWidth: 1.2, borderColor: Colors.brand.yellow,
   },
   confirmIconTitle: { color: Colors.brand.creamWhite, fontSize: 18, marginTop: Spacing.sm },
   confirmPrompt: { color: Colors.brand.creamWhite, opacity: 0.8, marginTop: Spacing.sm, textAlign: 'center' },
@@ -363,24 +398,24 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.brand.oxfordBlue,
     borderRadius: Radius.md, padding: Spacing.base, flex: 1,
   },
-  conversionCoin: { width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.brand.coral },
-  conversionCost: { color: Colors.brand.creamWhite, fontSize: 20 },
+  conversionCoin: { width: 32, height: 32, borderRadius: 40, backgroundColor: Colors.brand.coral },
+  conversionCost: { color: Colors.brand.creamWhite, fontSize: 24 },
   conversionBox: {
     flex: 1, backgroundColor: Colors.brand.oxfordBlue,
     borderRadius: Radius.md, padding: Spacing.base,
     alignItems: 'center',
   },
-  conversionLabel: { color: Colors.brand.yellow, fontSize: 13, textAlign: 'center' },
+  conversionLabel: { color: Colors.brand.yellow, fontSize: 16, textAlign: 'center' },
   arrow: { color: Colors.brand.yellow, fontSize: 20 },
 
-  remaining: { color: Colors.brand.yellow, textAlign: 'center' },
+  remaining: { color: Colors.brand.yellow, textAlign: 'center', fontSize: 16 },
 
   confirmActions: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.sm },
   cancelBtn: {
     flex: 1, paddingVertical: Spacing.base,
     borderRadius: Radius.pill, alignItems: 'center',
-    backgroundColor: Colors.brand.inputBackground,
-    borderWidth: 1, borderColor: Colors.brand.cardBorder,
+    backgroundColor: Colors.brand.red,
+    borderWidth: 1, borderColor: Colors.brand.red,
   },
   cancelText: { color: Colors.brand.creamWhite, fontFamily: Fonts.heading },
   confirmBtn: {

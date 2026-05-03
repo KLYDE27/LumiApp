@@ -18,6 +18,8 @@ import { Colors, Spacing, Radius, Fonts } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePoints } from '@/contexts/PointsContext';
 
+import PointsBnyLogo from '@/assets/icons/Point-bny-icon.svg'
+
 type SettingItem = {
   id: string;
   label: string;
@@ -54,35 +56,34 @@ export default function ProfileScreen() {
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xxxl }}>
         {/* ============ HERO ============ */}
-        <LinearGradient colors={['#1A2E40', '#00264D']} style={styles.heroBanner}>
-          <View style={styles.glowSphere} />
+        <View style={styles.heroBanner}>
           <View style={[styles.avatar, { backgroundColor: Colors.brand.coral }]}>
             <ThemedText style={styles.avatarInitial}>{avatarInitial}</ThemedText>
           </View>
           <ThemedText type="sectionHeader" style={styles.userName}>{user.fullName}</ThemedText>
+          {user.department && (
+            <ThemedText type="caption" style={styles.department}>
+              {user.department}{user.studentId ? ` · ${user.studentId}` : ''}
+            </ThemedText>
+          )}
           <ThemedText type="caption" style={styles.userEmail}>{user.email}</ThemedText>
+
 
           <View style={[styles.roleBadge, isAdmin && styles.roleBadgeAdmin]}>
             <ThemedText style={styles.roleBadgeText}>
               {isAdmin ? '⚙️ Admin' : '🎓 Student'}
             </ThemedText>
           </View>
-
-          {user.department && (
-            <ThemedText type="caption" style={styles.department}>
-              {user.department}{user.studentId ? ` · ${user.studentId}` : ''}
-            </ThemedText>
-          )}
-        </LinearGradient>
+        </View>
 
         {/* ============ STUDENT STATS ============ */}
         {!isAdmin && (
           <View style={styles.statsRow}>
-            <StatPill icon={<Sparkles color={Colors.brand.yellow} size={16} />} value={balance.toLocaleString()} label="Sparks" />
+            <StatPill icon={<PointsBnyLogo />} value={balance.toLocaleString()} label="Sparks" />
             <View style={styles.statDivider} />
-            <StatPill icon={<Award color={Colors.brand.coral} size={16} />} value={String(user.totalContributions)} label="Contributions" />
+            <StatPill icon={<Award color={Colors.brand.green} size={20} />} value={String(user.totalContributions)} label="Contributions" />
             <View style={styles.statDivider} />
-            <StatPill icon={<MessageSquare color={Colors.brand.yellow} size={16} />} value={String(user.totalChats)} label="Chats" />
+            <StatPill icon={<MessageSquare color={Colors.brand.coral} size={20} />} value={String(user.totalChats)} label="Chats" />
           </View>
         )}
 
@@ -183,12 +184,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
   heroBanner: {
     paddingHorizontal: Spacing.lg, paddingTop: Spacing.xl,
-    paddingBottom: Spacing.xxl, alignItems: 'center', overflow: 'hidden',
-  },
-  glowSphere: {
-    position: 'absolute', top: -30, right: -30,
-    width: 160, height: 160, borderRadius: 80,
-    backgroundColor: Colors.brand.coral, opacity: 0.15,
+    paddingBottom: Spacing.base, alignItems: 'center', overflow: 'hidden',
   },
   avatar: {
     width: 80, height: 80, borderRadius: 40,
@@ -198,32 +194,32 @@ const styles = StyleSheet.create({
   },
   avatarInitial: { fontFamily: Fonts.heading, fontSize: 32, color: Colors.brand.creamWhite },
   userName: { color: Colors.brand.creamWhite, marginBottom: Spacing.xs },
-  userEmail: { color: Colors.brand.textMuted, marginBottom: Spacing.md },
+  userEmail: { color: Colors.brand.creamWhite, marginBottom: Spacing.sm },
   roleBadge: {
     backgroundColor: Colors.brand.yellow,
     paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs,
-    borderRadius: Radius.pill, marginBottom: Spacing.sm,
+    borderRadius: Radius.pill,
   },
   roleBadgeAdmin: { backgroundColor: Colors.brand.coral },
   roleBadgeText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 12 },
-  department: { color: Colors.brand.textMuted, textAlign: 'center' },
+  department: { color: Colors.brand.creamWhite, textAlign: 'center' },
 
   statsRow: {
     flexDirection: 'row',
-    backgroundColor: Colors.brand.stallionBlack,
-    marginHorizontal: Spacing.lg, marginTop: Spacing.lg,
+    backgroundColor: '#00172E',
+    marginHorizontal: Spacing.lg, marginTop: Spacing.base,
     borderRadius: Radius.xl, paddingVertical: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   statPill: { flex: 1, alignItems: 'center', gap: Spacing.xs },
   statDivider: { width: 1, backgroundColor: Colors.brand.cardBorder, marginVertical: Spacing.sm },
-  statValue: { color: Colors.brand.creamWhite, fontSize: 18 },
-  statLabel: { color: Colors.brand.textMuted },
+  statValue: { color: Colors.brand.creamWhite, fontSize: 16 },
+  statLabel: { color: Colors.brand.creamWhite, fontSize: 12 },
 
   section: { paddingHorizontal: Spacing.lg, marginTop: Spacing.xl },
   sectionTitle: { color: Colors.brand.creamWhite, marginBottom: Spacing.base },
   settingsList: {
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     borderRadius: Radius.xl, paddingHorizontal: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
@@ -246,7 +242,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', padding: Spacing.xl,
   },
   modalCard: {
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     borderRadius: Radius.xxl, padding: Spacing.xl,
   },
   modalTitle: { color: Colors.brand.creamWhite, marginBottom: Spacing.sm },
@@ -264,5 +260,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl, alignItems: 'center',
     backgroundColor: Colors.brand.red,
   },
-  logoutText: { color: Colors.brand.creamWhite, fontFamily: Fonts.heading },
+  logoutText: { color: Colors.brand.creamWhite, fontFamily: Fonts.bold },
 });

@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 56, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md,
+    paddingTop: 56, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.base,
     backgroundColor: Colors.brand.stallionBlack,
   },
   backBtn: {
@@ -122,22 +122,22 @@ const styles = StyleSheet.create({
   headerTitle: { color: Colors.brand.creamWhite },
   subtitle: {
     color: Colors.brand.textMuted, paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg, paddingBottom: Spacing.sm,
+    paddingTop: Spacing.base, paddingBottom: Spacing.sm,
   },
 
-  listContent: { padding: Spacing.lg, paddingBottom: Spacing.xxxl },
+  listContent: { padding: Spacing.lg, paddingTop: Spacing.base, paddingBottom: Spacing.xxxl },
   card: {
     backgroundColor: Colors.brand.stallionBlack,
     borderRadius: Radius.xl, padding: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.red,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flex: 1 },
   title: { color: Colors.brand.yellow, fontSize: 14, flex: 1 },
   preview: { color: Colors.brand.creamWhite, lineHeight: 19 },
   reason: {
-    color: Colors.brand.coral, marginTop: Spacing.xs,
-    fontStyle: 'italic', fontSize: 11,
+    color: Colors.brand.yellow, marginTop: Spacing.xs,
+    fontStyle: 'italic', fontSize: 12,
   },
   meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm },
   time: { color: Colors.brand.textMuted, fontFamily: Fonts.functional },

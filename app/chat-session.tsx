@@ -12,7 +12,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   StyleSheet, View, ScrollView, TextInput, TouchableOpacity,
-  KeyboardAvoidingView, Platform, Modal, Alert,
+  KeyboardAvoidingView, Platform, Modal, Alert, Image
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft, Send, UserCheck, AlertCircle } from 'lucide-react-native';
@@ -24,7 +24,11 @@ import * as ChatService from '@/services/chat.service';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ChatMessage, ChatSession } from '@/types';
 
-import LumiAiIcon from '@/assets/icons/Lumi-ai-icon.svg';
+import ChatIcon from '@/assets/icons/Home-Ai-Chat-Logo.png';
+import BlobGradient from '@/assets/icons/Blob-radial-gradient.png';
+
+import ChatSendButton from '@/assets/icons/Send-chat-button.svg';
+import SendChatButton from '@/assets/icons/Send-chat-button.png';
 
 export default function ChatSessionScreen() {
   const router = useRouter();
@@ -155,34 +159,36 @@ export default function ChatSessionScreen() {
       style={styles.container}
     >
       <Stack.Screen options={{ headerShown: false }} />
+      <View style={styles.topHeader}>
 
-      <LinearGradient
-        colors={['#141C1E', '#00264D']}
-        start={{ x: 1, y: 0 }} end={{ x: 1, y: 1 }}
-        style={styles.headerBanner}
+      <TouchableOpacity 
+      style={styles.backBtn} 
+      onPress={() => router.back()}
+      hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
       >
-        <TouchableOpacity 
-        style={styles.backBtn} 
-        onPress={() => router.back()}
-        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-        >
-          <ArrowLeft color={Colors.brand.stallionBlack} size={20} />
-        </TouchableOpacity>
+        <ArrowLeft color={Colors.brand.stallionBlack} size={20} />
+      </TouchableOpacity>
+      </View>
 
-        <View style={styles.headerTitleBlock}>
-          <ThemedText type="sectionHeader" style={styles.headerTitle}>LUMI AI</ThemedText>
-        </View>
+      <View style={styles.headerTitleBlock}>
+        <ThemedText type="sectionHeader" style={styles.headerTitle}>LUMI AI</ThemedText>
+      </View>
+      <View style={styles.headerBanner} >
 
-        <LumiAiIcon style={styles.lumiAvatarContainer} />
+        <Image 
+        source={ChatIcon} 
+        style={styles.lumiAvatarContainer} 
+        resizeMode="cover" 
+        />
 
         <ThemedText type="sectionHeader" style={styles.heroText}>
           Hi! How can I help{'\n'}you today?
         </ThemedText>
-      </LinearGradient>
+      </View>
 
       {session?.isHandoff && (
         <View style={styles.handoffBanner}>
-          <UserCheck color={Colors.brand.coral} size={16} />
+          <UserCheck color={Colors.brand.stallionBlack} size={16} />
           <ThemedText type="caption" style={styles.handoffText}>
             An admin has taken over this chat. They'll reply shortly.
           </ThemedText>
@@ -236,12 +242,16 @@ export default function ChatSessionScreen() {
             style={styles.textInput} multiline maxLength={500}
             onSubmitEditing={() => handleSend()} blurOnSubmit={false}
           />
-          <TouchableOpacity
+        <TouchableOpacity
             style={[styles.sendBtn, !inputText.trim() && styles.sendBtnDisabled]}
             onPress={() => handleSend()}
             disabled={!inputText.trim() || isLoading}
           >
-            <Send color={Colors.brand.oxfordBlue} size={18} />
+            <Image 
+              source={SendChatButton} 
+              style={{ width: 48, height: 48 }}
+              resizeMode="cover" 
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -299,7 +309,7 @@ function AdminBubble({ message }: { message: ChatMessage }) {
   return (
     <View style={styles.adminBubble}>
       <View style={styles.adminHeader}>
-        <UserCheck color={Colors.brand.coral} size={12} />
+        <UserCheck color={Colors.brand.creamWhite} size={16} />
         <ThemedText style={styles.adminLabel}>ADMIN</ThemedText>
       </View>
       <ThemedText style={styles.adminText}>{message.content}</ThemedText>
@@ -327,10 +337,15 @@ function SystemNote({ message }: { message: ChatMessage }) {
 
 const styles = StyleSheet.create({
   // Oxford Blue container — bubbles contrast sharply against dark bg
-  container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
-
-  headerBanner: {
+  container: { flex: 1, backgroundColor: Colors.brand.stallionBlack },
+  topHeader: {
     paddingTop: 60, paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xl, position: 'relative',
+    zIndex: 1,
+  },
+  headerBanner: {
+    backgroundColor: Colors.brand.oxfordBlue,
+    paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.xl, position: 'relative', minHeight: 220,
   },
   backBtn: {
@@ -340,17 +355,16 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   headerTitleBlock: { color: Colors.brand.creamWhite, position: 'absolute', top: 68, left: 0, right: 0, alignItems: 'center' },
-  headerTitle: { fontFamily: Fonts.display, color: Colors.brand.creamWhite, letterSpacing: 2 },
-  lumiAvatarContainer: { alignSelf: 'center', marginTop: Spacing.xs, marginBottom: Spacing.xs },
-  heroText: { color: Colors.brand.creamWhite, textAlign: 'center', fontSize: 22, lineHeight: 32 },
+  headerTitle: { fontFamily: Fonts.display, color: Colors.brand.yellow, letterSpacing: 2 },
+  lumiAvatarContainer: { alignSelf: 'center'},
+  heroText: { color: Colors.brand.creamWhite, textAlign: 'center', fontSize: 24, lineHeight: 32 },
 
   handoffBanner: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.sm,
-    backgroundColor: 'rgba(244,145,109,0.15)',
     paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm,
-    borderBottomWidth: 1, borderBottomColor: Colors.brand.coral,
+    borderBottomWidth: 1, backgroundColor: Colors.brand.yellow,
   },
-  handoffText: { color: Colors.brand.coral, flex: 1 },
+  handoffText: { color: Colors.brand.stallionBlack, flex: 1, fontSize: 12, fontFamily: Fonts.bold },
 
   // Messages — oxford blue bg, bubbles pop against it
   messagesContainer: { flex: 1, backgroundColor: '#00172E' },
@@ -359,7 +373,7 @@ const styles = StyleSheet.create({
   // AI bubble — white on dark bg, stallionBlack text
   aiBubble: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.brand.creamWhite,
     borderRadius: Radius.xl, borderBottomLeftRadius: 2,
     padding: Spacing.base, maxWidth: '88%',
     shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 8,
@@ -367,27 +381,27 @@ const styles = StyleSheet.create({
   },
   aiText: {
     color: Colors.brand.stallionBlack,
-    fontFamily: Fonts.body, fontSize: 15, lineHeight: 22,
+    fontFamily: Fonts.body, fontSize: 16, lineHeight: 20,
   },
 
   // Admin bubble — solid coral on dark bg, stallionBlack text
   adminBubble: {
     alignSelf: 'flex-start',
-    backgroundColor: Colors.brand.coral,
+    backgroundColor: Colors.brand.oxfordBlue,
     borderRadius: Radius.xl, borderBottomLeftRadius: 2,
     padding: Spacing.base, maxWidth: '88%',
   },
   adminHeader: {
-    flexDirection: 'row', alignItems: 'center',
-    gap: Spacing.xs, marginBottom: Spacing.xs,
+    flexDirection: 'row', alignItems: 'center', 
+    gap: Spacing.sm, paddingBottom: Spacing.xs
   },
   adminLabel: {
-    color: Colors.brand.stallionBlack,
-    fontFamily: Fonts.heading, fontSize: 10, letterSpacing: 1, opacity: 0.7,
+    color: Colors.brand.creamWhite,
+    fontFamily: Fonts.heading, fontSize: 12, letterSpacing: 1,
   },
   adminText: {
-    color: Colors.brand.stallionBlack,
-    fontFamily: Fonts.body, fontSize: 15, lineHeight: 22,
+    color: Colors.brand.creamWhite,
+    fontFamily: Fonts.body, fontSize: 16, lineHeight: 20,
   },
 
   // User bubble — yellow, stallionBlack text
@@ -399,7 +413,7 @@ const styles = StyleSheet.create({
   },
   userText: {
     color: Colors.brand.stallionBlack,
-    fontFamily: Fonts.heading, fontSize: 15, lineHeight: 22,
+    fontFamily: Fonts.body, fontSize: 16, lineHeight: 20,
   },
 
   systemNote: {
@@ -450,8 +464,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm, maxHeight: 100,
   },
   sendBtn: {
-    backgroundColor: Colors.brand.yellow,
-    width: 40, height: 40, borderRadius: 20,
+    width: 42, height: 42, borderRadius: 20,
     padding: 8, marginRight: Spacing.sm,
     justifyContent: 'center', alignItems: 'center',
   },

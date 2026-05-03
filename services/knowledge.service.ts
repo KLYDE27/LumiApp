@@ -132,6 +132,48 @@ export async function getContributions(filters?: {
 }
 
 // -----------------------------------------------------------------------------
+// CONTRIBUTIONS — UPDATE (only allowed while status = 'pending')
+// Students can edit content, subject, category, and attachments before
+// an admin reviews the contribution.
+// -----------------------------------------------------------------------------
+export async function updateContribution(
+  contributionId: string,
+  updates: {
+    content: string;
+    category: ContributionCategory;
+    subject?: string;
+    attachments?: ContributionAttachment[];
+  }
+): Promise<Contribution> {
+  if (USE_MOCK_DATA) {
+    const c = MOCK_CONTRIBUTIONS.find((x) => x.id === contributionId);
+    if (!c) throw new Error('Contribution not found');
+    if (c.status !== 'pending') throw new Error('Only pending contributions can be edited');
+    c.content = updates.content;
+    c.category = updates.category;
+    c.subject = updates.subject;
+    c.attachments = updates.attachments ?? c.attachments;
+    return { ...c };
+  }
+
+  // TODO SUPABASE: guard with RLS so students can only update their own pending rows
+  const { data, error } = await supabase
+    .from('contributions')
+    .update({
+      content: updates.content,
+      category: updates.category,
+      subject: updates.subject,
+      attachments: updates.attachments,
+    })
+    .eq('id', contributionId)
+    .eq('status', 'pending')          // server-side guard: won't update if already reviewed
+    .select('*, user:profiles(full_name)')
+    .single();
+  if (error) throw error;
+  return rowToContribution(data);
+}
+
+// -----------------------------------------------------------------------------
 // CONTRIBUTIONS — CREATE
 // -----------------------------------------------------------------------------
 export async function createContribution(payload: {

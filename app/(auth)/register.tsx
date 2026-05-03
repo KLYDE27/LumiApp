@@ -21,6 +21,8 @@ import { Colors, Spacing, Radius, Fonts } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import type { UserRole } from '@/types';
 
+import MainLogo from '@/assets/icons/lumi-blue-yellow.svg';
+
 export default function RegisterScreen() {
   const router = useRouter();
   const { signUp } = useAuth();
@@ -76,7 +78,7 @@ export default function RegisterScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.logoCircle}>
-          <View style={styles.logoDot} />
+          <MainLogo/>
         </View>
 
         <ThemedText type="display" style={styles.heading}>

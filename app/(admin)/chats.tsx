@@ -53,17 +53,17 @@ export default function AdminChatsScreen() {
 
   return (
     <View style={styles.container}>
+
       {/* ============ HERO ============ */}
-      <LinearGradient colors={['#F4916D', '#F4D36D', '#1A2E40']} style={styles.heroBanner}>
-        <View style={styles.glowSphere} />
+      <View style={styles.heroBanner}>
         <ThemedText type="sectionHeader" style={styles.heroTitle}>
-          Handoff{'\n'}
+          Handoff{' '}
           <ThemedText type="sectionHeader" style={styles.heroAccent}>Queue</ThemedText>
         </ThemedText>
         <ThemedText type="body" style={styles.heroSubtitle}>
-          Student questions that need a human answer.
+          Student questions that need a human answer
         </ThemedText>
-      </LinearGradient>
+      </View>
 
       {/* ============ SEARCH + FILTERS ============ */}
       <View style={styles.controls}>
@@ -170,38 +170,40 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
   heroBanner: {
     paddingHorizontal: Spacing.lg, paddingTop: Spacing.xl,
-    paddingBottom: Spacing.xl, overflow: 'hidden',
+    paddingBottom: Spacing.xs, overflow: 'hidden',
+    alignItems: 'center', justifyContent: 'center'
   },
   glowSphere: {
     position: 'absolute', top: -30, right: -30,
     width: 160, height: 160, borderRadius: 80,
     backgroundColor: Colors.brand.coral, opacity: 0.2,
   },
-  heroTitle: { color: Colors.brand.creamWhite, fontSize: 28, lineHeight: 34 },
-  heroAccent: { color: Colors.brand.yellow, fontSize: 28 },
-  heroSubtitle: { color: Colors.brand.textMuted, marginTop: Spacing.sm },
+  heroTitle: { color: Colors.brand.creamWhite, fontSize: 32, lineHeight: 34 },
+  heroAccent: { color: Colors.brand.yellow, fontSize: 32 },
+  heroSubtitle: { fontSize: 16, color: Colors.brand.creamWhite, marginTop: Spacing.sm},
 
-  controls: { padding: Spacing.lg, gap: Spacing.sm },
+  controls: { padding: Spacing.lg, paddingTop: Spacing.xs, gap: Spacing.sm },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.sm,
-    backgroundColor: Colors.brand.stallionBlack,
-    paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm,
+    backgroundColor: '#00172E',
+    paddingHorizontal: Spacing.base, paddingVertical: Spacing.base,
     borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.brand.cardBorder,
+    marginVertical: Spacing.xs
   },
   searchInput: { flex: 1, color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 14 },
-  filterRow: { gap: Spacing.sm },
+  filterRow: { gap: Spacing.sm, marginBottom: Spacing.xxs },
   filterChip: {
     paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
-  filterChipActive: { backgroundColor: Colors.brand.yellow, borderColor: Colors.brand.yellow },
-  filterChipText: { color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 13 },
+  filterChipActive: { backgroundColor: Colors.brand.yellow, borderColor: Colors.brand.yellow},
+  filterChipText: { color: Colors.brand.creamWhite, fontFamily: Fonts.heading, fontSize: 13, lineHeight: 16},
 
-  listContent: { padding: Spacing.lg, paddingBottom: Spacing.xxxl },
+  listContent: { padding: Spacing.lg, paddingBottom: Spacing.xxxl, marginTop: -Spacing.lg },
   handoffCard: {
-    backgroundColor: Colors.brand.stallionBlack,
+    backgroundColor: '#00172E',
     borderRadius: Radius.xl, padding: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.red,
   },
@@ -211,7 +213,7 @@ const styles = StyleSheet.create({
   },
   handoffTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flex: 1 },
   handoffTitle: { color: Colors.brand.yellow, fontSize: 14, flex: 1 },
-  handoffPreview: { color: Colors.brand.textMuted, lineHeight: 19 },
+  handoffPreview: { color: Colors.brand.creamWhite, lineHeight: 18 },
   handoffMeta: {
     flexDirection: 'row', alignItems: 'center',
     gap: Spacing.sm, marginTop: Spacing.sm, flexWrap: 'wrap',

@@ -9,11 +9,11 @@
 import React, { useEffect, useState } from 'react';
 import {
   StyleSheet, View, ScrollView, TextInput, TouchableOpacity,
-  Modal, Platform, KeyboardAvoidingView, Alert,
+  Modal, Platform, KeyboardAvoidingView, Alert, Image
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Search, FileText, X, ChevronRight, Paperclip, Check, ChevronDown,
+  Search, FileText, X, ChevronRight, Paperclip, Check, ChevronDown, Pencil,
 } from 'lucide-react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -23,6 +23,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import type {
   KnowledgeDocument, Contribution, ContributionCategory, ContributionAttachment,
 } from '@/types';
+
+import LumiGradientIcon from '@/assets/icons/Lumi-gradient-icon.svg';
+import LumiWhiteIcon from '@/assets/icons/Lumi-header-white.svg';
+import BlobGradient from '@/assets/icons/Blob-radial-gradient.png';
 
 // Categories exposed to the student. Admins use these to filter in their
 // knowledge management hub.
@@ -55,6 +59,33 @@ export default function StudentShareScreen() {
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [attachments, setAttachments] = useState<ContributionAttachment[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Track which contribution is being edited (null = creating new)
+  const [editingContrib, setEditingContrib] = useState<Contribution | null>(null);
+
+  // Open modal for a NEW contribution
+  const openCreate = () => {
+    setEditingContrib(null);
+    setContent(''); setSubject(''); setCategory('Other'); setAttachments([]);
+    setModalVisible(true);
+  };
+
+  // Open modal to EDIT an existing pending contribution
+  const openEdit = (item: Contribution) => {
+    setEditingContrib(item);
+    setContent(item.content);
+    setSubject(item.subject ?? '');
+    setCategory(item.category as ContributionCategory);
+    setAttachments(item.attachments ?? []);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setEditingContrib(null);
+    setContent(''); setSubject(''); setCategory('Other'); setAttachments([]);
+    setCategoryPickerOpen(false);
+  };
 
   useEffect(() => {
     KnowledgeService.getDocuments().then(setDocs);
@@ -107,18 +138,34 @@ export default function StudentShareScreen() {
     if (!user || !content.trim()) return;
     setIsSubmitting(true);
     try {
-      const newC = await KnowledgeService.createContribution({
-        userId: user.id,
-        content: content.trim(),
-        category,
-        subject: subject.trim() || undefined,
-        attachments,
-      });
-      setMyContribs((list) => [newC, ...list]);
-      setContent(''); setSubject(''); setAttachments([]); setCategory('Other');
-      setModalVisible(false);
+      if (editingContrib) {
+        // ── EDIT PATH ──────────────────────────────────────────
+        const updated = await KnowledgeService.updateContribution(editingContrib.id, {
+          content: content.trim(),
+          category,
+          subject: subject.trim() || undefined,
+          attachments,
+        });
+        setMyContribs((list) =>
+          list.map((c) => (c.id === updated.id ? updated : c))
+        );
+      } else {
+        // ── CREATE PATH ─────────────────────────────────────────
+        const newC = await KnowledgeService.createContribution({
+          userId: user.id,
+          content: content.trim(),
+          category,
+          subject: subject.trim() || undefined,
+          attachments,
+        });
+        setMyContribs((list) => [newC, ...list]);
+      }
+      closeModal();
     } catch (e: any) {
-      Alert.alert('Submission failed', e?.message ?? 'Please try again.');
+      Alert.alert(
+        editingContrib ? 'Update failed' : 'Submission failed',
+        e?.message ?? 'Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -128,10 +175,16 @@ export default function StudentShareScreen() {
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xxxl }}>
         {/* ============ HERO ============ */}
-        <LinearGradient colors={['#1A2E40', '#00264D']} style={styles.heroBanner}>
-          <View style={styles.glowSphere} />
+          <View style={styles.glowSphere}>
+          <Image 
+                source={BlobGradient} 
+                style={styles.glowImage} 
+                resizeMode="cover" 
+              />
+          </View>
+        <View style={styles.heroBanner}>
           <View style={styles.heroLogoRow}>
-            <View style={styles.heroLogo} />
+            <LumiGradientIcon style={styles.heroLogo} />
             <ThemedText type="sectionHeader" style={styles.heroBrandName}>
               Campus{' '}
               <ThemedText type="sectionHeader" style={styles.heroBrandAccent}>Clarity</ThemedText>
@@ -147,7 +200,7 @@ export default function StudentShareScreen() {
             />
             <Search color={Colors.brand.textMuted} size={18} />
           </View>
-        </LinearGradient>
+        </View>
 
         {/* ============ DOCUMENTS ============ */}
         <View style={styles.section}>
@@ -177,13 +230,13 @@ export default function StudentShareScreen() {
             <ThemedText type="defaultSemiBold" style={{ color: Colors.brand.creamWhite }}>50+ Sparks.</ThemedText>
           </ThemedText>
 
-          <TouchableOpacity style={styles.contributeBtn} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
+          <TouchableOpacity style={styles.contributeBtn} onPress={openCreate} activeOpacity={0.85}>
             <LinearGradient
               colors={Colors.brand.gradient} style={StyleSheet.absoluteFill}
               start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
               borderRadius={Radius.pill}
             />
-            <View style={styles.contributeBtnLogo} />
+            <LumiWhiteIcon style={styles.contributeBtnLogo} />
             <ThemedText style={styles.contributeBtnText}>Contribute To Lumi</ThemedText>
           </TouchableOpacity>
         </View>
@@ -200,7 +253,13 @@ export default function StudentShareScreen() {
                 No contributions yet. Tap "Contribute To Lumi" above to earn sparks!
               </ThemedText>
             ) : (
-              myContribs.map((item) => <ContributionItem key={item.id} item={item} />)
+              myContribs.map((item) => (
+                <ContributionItem
+                  key={item.id}
+                  item={item}
+                  onEdit={item.status === 'pending' ? () => openEdit(item) : undefined}
+                />
+              ))
             )}
           </View>
         </View>
@@ -208,7 +267,7 @@ export default function StudentShareScreen() {
 
       {/* ============ CONTRIBUTE MODAL ============ */}
       <Modal animationType="slide" transparent visible={modalVisible}
-             onRequestClose={() => setModalVisible(false)}>
+             onRequestClose={closeModal}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalOverlay}
@@ -222,16 +281,22 @@ export default function StudentShareScreen() {
               <View style={styles.modalHandle} />
 
               <View style={styles.modalHeader}>
-                <ThemedText type="sectionHeader" style={styles.modalTitle}>Make a Suggestion</ThemedText>
-                <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <ThemedText type="sectionHeader" style={styles.modalTitle}>
+                  {editingContrib ? 'Edit Suggestion' : 'Make a Suggestion'}
+                </ThemedText>
+                <TouchableOpacity onPress={closeModal}>
                   <X color={Colors.brand.red} size={24} />
                 </TouchableOpacity>
               </View>
 
               <ThemedText type="caption" style={styles.modalSubtitle}>
-                Share new info, corrections, or updates. Attaching a file can bump your
-                reward to{' '}
-                <ThemedText type="caption" style={{ color: Colors.brand.yellow }}>100 Sparks</ThemedText>.
+                {editingContrib
+                  ? 'Update your suggestion before it gets reviewed. Changes are only allowed while it\'s pending.'
+                  : 'Share new info, corrections, or updates. Attaching a file can bump your reward to '}
+                {!editingContrib && (
+                  <ThemedText type="caption" style={{ color: Colors.brand.yellow }}>100 Sparks</ThemedText>
+                )}
+                {!editingContrib && '.'}
               </ThemedText>
 
               {/* Subject (free text) */}
@@ -321,7 +386,9 @@ export default function StudentShareScreen() {
                   borderRadius={Radius.xl}
                 />
                 <ThemedText style={styles.submitBtnText}>
-                  {isSubmitting ? 'Submitting...' : 'Submit Suggestion'}
+                  {isSubmitting
+                    ? (editingContrib ? 'Saving...' : 'Submitting...')
+                    : (editingContrib ? 'Save Changes' : 'Submit Suggestion')}
                 </ThemedText>
               </TouchableOpacity>
             </View>
@@ -347,22 +414,52 @@ function DocumentCard({ doc }: { doc: KnowledgeDocument }) {
   );
 }
 
-function ContributionItem({ item }: { item: Contribution }) {
+function ContributionItem({
+  item,
+  onEdit,
+}: {
+  item: Contribution;
+  onEdit?: () => void;
+}) {
   const s = STATUS_STYLES[item.status];
   return (
-    <View style={[styles.contribCard, { backgroundColor: s.bg }]}>
+    <View style={[styles.contribCard, { borderLeftColor: s.text }]}>
       <View style={styles.contribHeader}>
-        <ThemedText type="defaultSemiBold" style={{ color: s.text, fontSize: 13 }}>
-          {s.label}{item.sparksAwarded > 0 ? ` (+${item.sparksAwarded} Sparks)` : ''}
-        </ThemedText>
-        <ChevronRight color={s.text} size={18} />
+        {/* Status badge */}
+        <View style={[styles.statusBadge, { backgroundColor: s.bg }]}>
+          <ThemedText style={[styles.statusBadgeText, { color: s.text }]}>
+            {s.label}{item.sparksAwarded > 0 ? ` · +${item.sparksAwarded} ✦` : ''}
+          </ThemedText>
+        </View>
+        {/* Edit button — only visible on pending items */}
+        {onEdit && (
+          <TouchableOpacity
+            style={styles.editBtn}
+            onPress={onEdit}
+            activeOpacity={0.75}
+            hitSlop={8}
+          >
+            <Pencil color={Colors.brand.yellow} size={14} strokeWidth={2} />
+            <ThemedText style={styles.editBtnText}>Edit</ThemedText>
+          </TouchableOpacity>
+        )}
       </View>
       {item.subject && (
-        <ThemedText type="caption" style={{ color: s.text, marginBottom: 2 }}>
+        <ThemedText type="caption" style={styles.contribSubject}>
           {item.subject} · {item.category}
         </ThemedText>
       )}
-      <ThemedText type="body" style={styles.contribContent} numberOfLines={2}>{item.content}</ThemedText>
+      <ThemedText type="body" style={styles.contribContent} numberOfLines={2}>
+        {item.content}
+      </ThemedText>
+      {item.attachments && item.attachments.length > 0 && (
+        <View style={styles.contribAttachRow}>
+          <Paperclip color={Colors.brand.textMuted} size={12} strokeWidth={2} />
+          <ThemedText style={styles.contribAttachText}>
+            {item.attachments.length} attachment{item.attachments.length > 1 ? 's' : ''}
+          </ThemedText>
+        </View>
+      )}
       <ThemedText type="caption" style={styles.contribTime}>
         {formatRelative(item.submittedAt)}
       </ThemedText>
@@ -384,22 +481,33 @@ const styles = StyleSheet.create({
   // Hero
   heroBanner: {
     padding: Spacing.lg, paddingTop: Spacing.xl,
-    paddingBottom: Spacing.xxl, overflow: 'hidden',
+    paddingBottom: Spacing.xs, overflow: 'hidden',
   },
   glowSphere: {
-    position: 'absolute', top: -30, right: -30,
-    width: 140, height: 140, borderRadius: 70,
-    backgroundColor: Colors.brand.coral, opacity: 0.2,
+    position: 'absolute', top: -250, right: -250,
+    width: 500, height: 500, borderRadius: 80
   },
-  heroLogoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.base },
-  heroLogo: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.brand.yellow },
-  heroBrandName: { color: Colors.brand.creamWhite },
-  heroBrandAccent: { color: Colors.brand.yellow },
+  glowSphereContainer: {
+    position: 'absolute', 
+    top: -40, 
+    right: -40,
+    width: 200, // Make this larger for a better ambient effect
+    height: 200,
+    overflow: 'visible', // Ensure the glow doesn't get clipped harshly
+  },
+  glowImage: {
+    width: '100%',
+    height: '100%'
+  },
+  heroLogoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, marginBottom: Spacing.base },
+  heroLogo: { width: 32, height: 32 },
+  heroBrandName: { fontSize: 32, color: Colors.brand.creamWhite },
+  heroBrandAccent: { fontSize: 32, color: Colors.brand.yellow },
   docSearchBar: {
     flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)',
     borderRadius: Radius.pill, paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.sm + 2,
-    alignItems: 'center', borderWidth: 1, borderColor: Colors.brand.cardBorder,
+    alignItems: 'center', borderWidth: 1, borderColor: Colors.brand.creamWhite,
   },
   docSearchInput: { flex: 1, color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 14 },
 
@@ -410,45 +518,82 @@ const styles = StyleSheet.create({
   // Docs
   docScrollContent: { gap: Spacing.md, paddingRight: Spacing.lg },
   docCard: {
-    width: 160, backgroundColor: Colors.brand.stallionBlack,
+    width: 160, backgroundColor: '#00172E',
     borderRadius: Radius.xl, padding: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   pdfIconBg: {
-    width: 56, height: 72, backgroundColor: Colors.brand.red,
-    borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center',
-    marginBottom: Spacing.sm,
+    width: 56, 
+    height: 72, 
+    backgroundColor: Colors.brand.red,
+    borderRadius: Radius.md, 
+    justifyContent: 'center', 
+    alignItems: 'center',
+    marginVertical: Spacing.lg,
+    alignSelf: 'center',
   },
-  docTitle: { color: Colors.brand.creamWhite, fontSize: 13, lineHeight: 18, marginBottom: Spacing.xs },
-  docMeta: { color: Colors.brand.textMuted, fontSize: 10, fontFamily: Fonts.functional },
+  docTitle: { textAlign: 'center', color: Colors.brand.creamWhite, fontSize: 12, lineHeight: 16, marginBottom: Spacing.xs },
+  docMeta: {  textAlign: 'center', color: Colors.brand.textMuted, fontSize: 10, fontFamily: Fonts.functional },
   seeAllCard: {
-    width: 60, backgroundColor: Colors.brand.stallionBlack,
+    width: 60, backgroundColor: '#00172E',
     borderRadius: Radius.xl, justifyContent: 'center', alignItems: 'center',
     borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.brand.yellow,
   },
 
   // Contribute CTA
   contributeSubtitle: { color: Colors.brand.textMuted, marginBottom: Spacing.base },
-  earnLabel: { color: Colors.brand.coral, fontSize: 13 },
+  earnLabel: { color: Colors.brand.yellow, fontSize: 12 },
   contributeBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: Spacing.sm, paddingVertical: Spacing.base,
+    gap: Spacing.xs, paddingVertical: Spacing.base, 
     borderRadius: Radius.pill, overflow: 'hidden',
   },
-  contributeBtnLogo: { width: 24, height: 24, borderRadius: 12, backgroundColor: Colors.brand.oxfordBlue, opacity: 0.4 },
-  contributeBtnText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 16 },
+  contributeBtnLogo: { width: 48, height: 48, paddingVertical: -12, marginVertical: -12, zIndex: 1 },
+  contributeBtnText: { color: Colors.brand.creamWhite, fontFamily: Fonts.heading, fontSize: 16 },
 
   // Contribution cards
   contribCard: {
     borderRadius: Radius.xl, padding: Spacing.base,
-    borderLeftWidth: 3, borderLeftColor: Colors.brand.yellow,
+    backgroundColor: '#00172E',
+    borderWidth: 1, borderColor: Colors.brand.cardBorder,
+    borderLeftWidth: 3,                  // accent left stripe — color set per-status inline
+    gap: Spacing.xs,
   },
   contribHeader: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', marginBottom: Spacing.xs,
   },
+  statusBadge: {
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.sm, paddingVertical: 3,
+    alignSelf: 'flex-start',
+  },
+  statusBadgeText: {
+    fontFamily: Fonts.heading, fontSize: 12,
+  },
+  editBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.sm, paddingVertical: 4,
+    borderWidth: 1, borderColor: 'rgba(244,211,109,0.4)',
+    backgroundColor: 'rgba(244,211,109,0.08)',
+  },
+  editBtnText: {
+    fontFamily: Fonts.heading, fontSize: 11,
+    color: Colors.brand.yellow,
+  },
+  contribSubject: {
+    color: Colors.brand.textMuted, fontSize: 11,
+  },
   contribContent: { color: Colors.brand.creamWhite, fontSize: 14 },
-  contribTime: { color: Colors.brand.textMuted, marginTop: Spacing.sm },
+  contribAttachRow: {
+    flexDirection: 'row', alignItems: 'center', gap: Spacing.xs,
+    marginTop: 2,
+  },
+  contribAttachText: {
+    fontFamily: Fonts.functional, fontSize: 11, color: Colors.brand.textMuted,
+  },
+  contribTime: { color: Colors.brand.textMuted, marginTop: Spacing.xs },
   emptyText: { color: Colors.brand.textMuted, textAlign: 'center', paddingVertical: Spacing.lg },
 
   // Modal

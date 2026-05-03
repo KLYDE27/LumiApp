@@ -7,7 +7,7 @@
 
 import React, { useMemo, useState, useCallback } from 'react';
 import {
-  StyleSheet, View, TextInput, TouchableOpacity, ScrollView, FlatList,
+  StyleSheet, View, TextInput, TouchableOpacity, ScrollView, FlatList, Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Search, Sparkles, Pin, Star, MessageCircle, UserCheck } from 'lucide-react-native';
@@ -19,8 +19,11 @@ import * as ChatService from '@/services/chat.service';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ChatSession } from '@/types';
 
-import StartChatButton from '@/assets/icons/Start-chat-button.svg';
+import ChatIcon from '@/assets/icons/Home-Ai-Chat-Logo.png';
+import BlobGradient from '@/assets/icons/Blob-radial-gradient.png';
 
+// Custom start-chat button SVG — contains its own shape, colors, and text
+import StartChatButton from '@/assets/icons/start-chat-button.png';
 
 // -----------------------------------------------------------------------------
 // Filter definitions. `categoryId` is a special sentinel; when the user picks
@@ -96,26 +99,56 @@ export default function ChatsScreen() {
     <View style={styles.container}>
       {/* ============ HERO ============ */}
       <LinearGradient
-        colors={['#F4916D', '#F4D36D', '#1A2E40']}
-        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        colors={[ Colors.brand.oxfordBlue, '#00172E']}
+        start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}
         style={styles.heroBanner}
       >
+
+      <View style={styles.glowSphere}>
+        <Image 
+              source={BlobGradient} 
+              style={styles.glowImage} 
+              resizeMode="cover" 
+            />
+        </View>
+
+          <ThemedText type="sectionHeader" style={styles.heroTitle}>
+            Start a new chat
+          </ThemedText>
         <View style={styles.heroContent}>
           <ThemedText type="sectionHeader" style={styles.heroTitle}>
-            Start a new chat{'\n'}With{' '}
-            <ThemedText type="sectionHeader" style={styles.heroAccent}>LUMI AI</ThemedText>
+              With 
+              <Image 
+              source={ChatIcon} 
+              style={styles.chatIcon}
+              resizeMode="contain" 
+            /> 
+              LUMI{' '}
+            <ThemedText type="sectionHeader" style={styles.heroAccent}>AI</ThemedText>
           </ThemedText>
           <TouchableOpacity
             onPress={() => router.push('/chat-session')}
             activeOpacity={0.85}
           >
-            <StartChatButton width={140} height={48} />
+            <Image 
+              source={StartChatButton} 
+              resizeMode="cover" 
+            />
           </TouchableOpacity>
         </View>
       </LinearGradient>
 
-      {/* ============ HISTORY PANEL ============ */}
+      {/* ============ HISTORY PANEL ============
+          Structure: flex column
+          - historyHeader     → fixed height
+          - tagScroll         → fixed height (flexShrink: 0)
+          - subTagScroll      → fixed height when visible (flexShrink: 0)
+          - FlatList          → flex: 1 → fills ALL remaining space
+          This prevents FlatList from overflowing through the tag rows.
+      ============================================ */}
       <View style={styles.historySection}>
+
+        {/* Header row — fixed */}
         <View style={styles.historyHeader}>
           <ThemedText type="sectionHeader" style={styles.historyTitle}>History</ThemedText>
           <View style={styles.searchBar}>
@@ -128,7 +161,7 @@ export default function ChatsScreen() {
           </View>
         </View>
 
-        {/* Primary filters */}
+        {/* Primary filter pills — fixed height, never scrolls vertically */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -157,12 +190,13 @@ export default function ChatsScreen() {
           })}
         </ScrollView>
 
-        {/* Secondary category chips when Category filter is active */}
+        {/* Secondary category chips — fixed height when visible, gone when not */}
         {activeFilter === 'category' && categories.length > 0 && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.subTagContent}
+            style={styles.subTagScroll}
           >
             {categories.map((cat) => {
               const active = selectedCategory === cat;
@@ -181,12 +215,13 @@ export default function ChatsScreen() {
           </ScrollView>
         )}
 
-        {/* Chat grid */}
+        {/* Chat grid — flex: 1 so it takes ONLY the remaining space below tags */}
         <FlatList
           data={pairs}
           keyExtractor={(_, i) => String(i)}
           contentContainerStyle={styles.gridContent}
           showsVerticalScrollIndicator={false}
+          style={styles.gridList}
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <ThemedText type="body" style={styles.emptyText}>
@@ -261,87 +296,135 @@ function formatRelative(iso: string): string {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.brand.oxfordBlue },
 
-  // Hero
-  heroBanner: {
-    paddingHorizontal: Spacing.lg, paddingTop: Spacing.xl,
-    paddingBottom: Spacing.xxl + Spacing.md,
+  glowSphere: {
+    position: 'absolute', top: -230, right: 120,
+    width: 500, height: 500, borderRadius: 80,
   },
+  glowSphereContainer: {
+    position: 'absolute', 
+    top: -40, 
+    right: -40,
+    width: 200, // Make this larger for a better ambient effect
+    height: 200,
+    overflow: 'visible', // Ensure the glow doesn't get clipped harshly
+  },
+  glowImage: {
+    width: '100%',
+    height: '100%'
+  },
+
+  // Hero — taller to give the title + button more breathing room
+  heroBanner: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.xs + Spacing.xl,   // generous top for status bar + title
+    paddingBottom: Spacing.xxxl + Spacing.xxxl, // extra bottom so panel overlap looks intentional
+    overflow: 'hidden',
+  },
+  // Blob layer — position SVGs here with absolute positioning
+  // Usage: <SvgBlob style={[styles.blob, { top: -40, right: -60 }]} />
+  blob: { position: 'absolute' },
   heroContent: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'flex-end', gap: Spacing.md,
   },
-  heroTitle: { color: Colors.brand.creamWhite, fontSize: 22, lineHeight: 30 },
-  heroAccent: { color: Colors.brand.yellow, fontSize: 22, fontFamily: Fonts.heading },
-  startChatBtn: {
-    flexDirection: 'row', backgroundColor: Colors.brand.yellow,
-    paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm + 2,
-    borderRadius: Radius.pill, alignItems: 'center', gap: Spacing.sm,
-  },
-  startChatText: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading, fontSize: 13 },
-  startChatIcon: {
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: Colors.brand.coral,
-    justifyContent: 'center', alignItems: 'center',
-  },
+  chatIcon: { width: 90, height: 90, marginHorizontal: -15, marginVertical: -30 }, // Explicit size for PNG icon
+  heroTitle: { color: Colors.brand.creamWhite, fontSize: 40, lineHeight: 48, fontFamily: Fonts.display },
+  heroAccent: { color: Colors.brand.yellow, fontSize: 40, lineHeight: 48, fontFamily: Fonts.display },
 
-  // History panel
+  // History panel — flex column so children stack predictably
+  // The negative marginTop pulls it over the hero visually only
   historySection: {
-    flex: 1, backgroundColor: Colors.brand.oxfordBlue,
-    marginTop: -Spacing.lg,
+    flex: 1,                              // fills all space below the hero
+    backgroundColor: Colors.brand.oxfordBlue,
+    marginTop: -(Spacing.xxxl + Spacing.xl),
     borderTopLeftRadius: Radius.xxl, borderTopRightRadius: Radius.xxl,
     paddingTop: Spacing.xl, paddingHorizontal: Spacing.lg,
+    overflow: 'hidden',                   // clips content to rounded corners
   },
   historyHeader: {
     flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', marginBottom: Spacing.md,
+    flexShrink: 0,                        // never shrinks — always fully visible
   },
   historyTitle: { color: Colors.brand.creamWhite },
   searchBar: {
-    flexDirection: 'row', backgroundColor: Colors.brand.stallionBlack,
+    flexDirection: 'row', backgroundColor: '#00172E',
     borderRadius: Radius.pill, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm,
     alignItems: 'center', gap: Spacing.sm, flex: 1, marginLeft: Spacing.base,
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   searchInput: { flex: 1, color: Colors.brand.creamWhite, fontFamily: Fonts.functional, fontSize: 13 },
 
-  // Filter tags
-  tagScroll: { marginBottom: Spacing.base, flexGrow: 0 },
-  tagContent: { gap: Spacing.sm, paddingRight: Spacing.lg },
+  // Primary filter pills — fixed height, never participates in flex stretching
+  tagScroll: {
+    flexGrow: 0,                          // critical: prevents scroll from growing
+    flexShrink: 0,                        // never shrinks away
+    marginBottom: Spacing.xs,
+    height: 44,                           // explicit height = 36px pill + 8px margin room
+  },
+  tagContent: { gap: Spacing.sm, paddingRight: Spacing.lg, alignItems: 'center' },
   filterTag: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.xs,
-    paddingHorizontal: Spacing.base, paddingVertical: Spacing.sm,
-    borderRadius: Radius.pill, backgroundColor: Colors.brand.stallionBlack,
+    paddingHorizontal: Spacing.base,
+    height: 36,
+    borderRadius: Radius.pill, backgroundColor: '#00172E',
     borderWidth: 1, borderColor: Colors.brand.cardBorder,
   },
   filterTagActive: { backgroundColor: Colors.brand.yellow, borderColor: Colors.brand.yellow },
-  filterTagText: { color: Colors.brand.creamWhite, fontFamily: Fonts.body, fontSize: 13 },
-  filterTagTextActive: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading },
+  filterTagText: {
+    color: Colors.brand.creamWhite, fontSize: 13,
+    lineHeight: 16,
+    fontFamily: Fonts.body,
+  },
+  filterTagTextActive: {
+    color: '#00172E', fontSize: 13,
+    lineHeight: 16,
+    fontFamily: Fonts.heading,
+  },
 
-  // Sub (category) tags
-  subTagContent: { gap: Spacing.xs, paddingRight: Spacing.lg, paddingBottom: Spacing.sm },
+  // Sub-category pills — same pattern, fixed height so appearance never shifts layout
+  subTagScroll: {
+    flexGrow: 0,                          // prevents growing into the grid space
+    flexShrink: 0,                        // keeps its space when visible
+    height: 40,                           // 28px pill + 12px breathing room
+    marginBottom: Spacing.sm,
+  },
+  subTagContent: { gap: Spacing.xs, paddingRight: Spacing.lg, alignItems: 'center' },
   subTag: {
-    paddingHorizontal: Spacing.md, paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
+    height: 28,
+    justifyContent: 'center',
     borderRadius: Radius.pill, borderWidth: 1,
     borderColor: Colors.brand.coral, backgroundColor: 'transparent',
   },
   subTagActive: { backgroundColor: Colors.brand.coral },
-  subTagText: { color: Colors.brand.coral, fontFamily: Fonts.body, fontSize: 12 },
-  subTagTextActive: { color: Colors.brand.stallionBlack, fontFamily: Fonts.heading },
+  subTagText: {
+    color: Colors.brand.coral, fontSize: 12,
+    lineHeight: 14,
+    fontFamily: Fonts.body,
+  },
+  subTagTextActive: {
+    color: '#00172E', fontSize: 12,
+    lineHeight: 14,
+    fontFamily: Fonts.heading,
+  },
 
-  // Grid
-  gridContent: { gap: Spacing.md, paddingBottom: Spacing.xxxl },
+  // Grid — flex: 1 means "take all remaining vertical space after tags"
+  // This is the key fix: FlatList is now bounded and scrolls within its space
+  gridList: { flex: 1 },
+  gridContent: { gap: Spacing.md, marginTop: Spacing.base, paddingBottom: Spacing.xl },
   gridRow: { flexDirection: 'row', gap: Spacing.md },
   chatCard: {
-    flex: 1, backgroundColor: Colors.brand.stallionBlack,
+    flex: 1, backgroundColor: '#00172E',
     borderRadius: Radius.xl, padding: Spacing.base,
-    borderWidth: 1, borderColor: Colors.brand.cardBorder,
+    borderWidth: 1, borderColor: Colors.brand.cardBorder,  // yellow at 25% via theme
     minHeight: 160, position: 'relative', overflow: 'hidden',
   },
   chatCardHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs },
   chatCardIcons: { flexDirection: 'row', gap: Spacing.xs },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.brand.yellow },
   chatTitle: { color: Colors.brand.yellow, fontSize: 14, marginBottom: Spacing.sm },
-  chatPreview: { color: Colors.brand.textMuted, flex: 1, lineHeight: 18 },
+  chatPreview: { color: Colors.brand.creamWhite, flex: 1, lineHeight: 18 },
   chatMeta: {
     marginTop: Spacing.sm, flexDirection: 'row',
     justifyContent: 'space-between', alignItems: 'center',
@@ -350,9 +433,9 @@ const styles = StyleSheet.create({
     color: Colors.brand.coral, fontSize: 10,
     fontFamily: Fonts.heading, letterSpacing: 1,
   },
-  chatTime: { color: Colors.brand.textMuted, fontSize: 11, fontFamily: Fonts.functional },
+  chatTime: { color: Colors.brand.creamWhite, fontSize: 11, fontFamily: Fonts.functional },
   emptySlot: { flex: 1 },
 
   emptyState: { padding: Spacing.xxl, alignItems: 'center' },
-  emptyText: { color: Colors.brand.textMuted },
+  emptyText: { color: Colors.brand.creamWhite },
 });

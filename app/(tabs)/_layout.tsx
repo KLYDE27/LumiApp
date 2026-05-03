@@ -10,6 +10,12 @@ import { Home, MessageSquare, Share2, Repeat, User } from 'lucide-react-native';
 import { Colors, Fonts } from '@/constants/theme';
 import { LumiHeader } from '@/components/lumi/LumiHeader';
 
+import HomeIcon from '@/assets/icons/Home-icon.svg';
+import ChatsIcon from '@/assets/icons/Chat-icon.svg';
+import ShareIcon from '@/assets/icons/Share-menu.svg';
+import ExchangeIcon from '@/assets/icons/Exchange-menu.svg';
+import ProfileIcon from '@/assets/icons/Profile-menu.svg';
+
 export default function StudentTabLayout() {
   return (
     <Tabs
@@ -18,20 +24,24 @@ export default function StudentTabLayout() {
         tabBarStyle: {
           backgroundColor: Colors.brand.stallionBlack,
           borderTopWidth: 0,
-          height: 70,
-          paddingBottom: 10,
-          paddingTop: 6,
+          height: 85,
+          paddingBottom: 8,
+          paddingTop: 8,
         },
         tabBarActiveTintColor: Colors.brand.yellow,
         tabBarInactiveTintColor: Colors.brand.creamWhite,
-        tabBarLabelStyle: { fontFamily: Fonts.caption, fontSize: 11 },
+        tabBarLabelStyle: { 
+          fontFamily: Fonts.caption, 
+          fontSize: 12,
+          marginTop: 6 ,         // This creates the gap between the icon and text
+        },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => <Home color={color} size={22} /> }} />
-      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: ({ color }) => <MessageSquare color={color} size={22} /> }} />
-      <Tabs.Screen name="share" options={{ title: 'Share', tabBarIcon: ({ color }) => <Share2 color={color} size={22} /> }} />
-      <Tabs.Screen name="exchange" options={{ title: 'Exchange', tabBarIcon: ({ color }) => <Repeat color={color} size={22} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color }) => <User color={color} size={22} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => <HomeIcon color={ color } /> }} />
+      <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: ({ color }) => <ChatsIcon color={ color } /> }} />
+      <Tabs.Screen name="share" options={{ title: 'Share', tabBarIcon: ({ color }) => <ShareIcon color={ color } /> }} />
+      <Tabs.Screen name="exchange" options={{ title: 'Exchange', tabBarIcon: ({ color }) => <ExchangeIcon color={ color } /> }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color }) => <ProfileIcon color={ color } /> }} />
     </Tabs>
   );
 }
