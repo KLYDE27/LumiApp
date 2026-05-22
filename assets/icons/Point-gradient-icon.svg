@@ -1,0 +1,17 @@
+<svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M17 33C25.8367 33 33 25.8365 33 17C33 8.16348 25.8367 1 17 1C8.16328 1 1 8.16348 1 17C1 25.8365 8.16328 33 17 33Z" fill="url(#LumiFooterSpark)"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M33 17C24.1635 17 17 9.83652 17 1C17 9.83652 9.83652 17 1 17C9.83652 17 17 24.1635 17 33C17 24.1635 24.1635 17 33 17Z" fill="url(#paint1_linear_367_2217)"/>
+  <path d="M17 33C25.8367 33 33 25.8365 33 17M17 33C8.16328 33 1 25.8365 1 17M17 33C17 24.1635 9.83652 17 1 17M17 33C17 24.1635 24.1635 17 33 17M33 17C33 8.16348 25.8367 1 17 1M33 17C24.1635 17 17 9.83652 17 1M17 1C8.16328 1 1 8.16348 1 17M17 1C17 9.83652 9.83652 17 1 17" stroke="#141C1E" stroke-width="2"/>
+  <defs>
+    <!-- FIXED: was "objectSpaceOnUse" (invalid) → "userSpaceOnUse" -->
+    <!-- FIXED: x1/x2 now span the full 0→34 width so the gradient actually renders -->
+    <linearGradient id="LumiFooterSpark" x1="1" y1="17" x2="33" y2="17" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D36D"/>
+      <stop offset="1" stop-color="#F4916D"/>
+    </linearGradient>
+    <linearGradient id="paint1_linear_367_2217" x1="1" y1="17" x2="33" y2="17" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D36D"/>
+      <stop offset="1" stop-color="#F4916D"/>
+    </linearGradient>
+  </defs>
+</svg>
